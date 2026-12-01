@@ -1,5 +1,23 @@
 [
   {
+    "title": "115學年度上學期(第2次)餐廳伙食檢體檢驗報告",
+    "startDate": "2026/12/01",
+    "endDate": "2027/06/30",
+    "detailUrl": "http://elder.mcut.edu.tw/website1/index_post.aspx?id=985",
+    "detail": {
+      "title": "115學年度上學期(第2次)餐廳伙食檢體檢驗報告",
+      "content": "伙食團於115/11/24針對二家餐廳、販賣部、飲食部及咖啡廳抽檢伙食檢體送至長庚醫院檢驗醫學科進行檢驗，結果均符合衛生標準。",
+      "relatedUrl": "",
+      "attachments": [
+        {
+          "label": "檔案1下載",
+          "name": "20261124長庚檢驗",
+          "url": "http://elder.mcut.edu.tw/website1/upload/20261124%e9%95%b7%e5%ba%9a%e6%aa%a2%e9%a9%97.pdf"
+        }
+      ]
+    }
+  },
+  {
     "title": "115年健促計畫-健康輕食餐抽獎得獎名單",
     "startDate": "2026/11/13",
     "endDate": "2027/06/30",
@@ -121,24 +139,6 @@
           "label": "檔案1下載",
           "name": "健康輕食餐宣傳海報115-A1",
           "url": "http://elder.mcut.edu.tw/website1/upload/%e5%81%a5%e5%ba%b7%e8%bc%95%e9%a3%9f%e9%a4%90%e5%ae%a3%e5%82%b3%e6%b5%b7%e5%a0%b1115-A1.pdf"
-        }
-      ]
-    }
-  },
-  {
-    "title": "115學年度上學期(第1次)餐廳伙食檢體檢驗報告",
-    "startDate": "2026/10/06",
-    "endDate": "2027/07/31",
-    "detailUrl": "http://elder.mcut.edu.tw/website1/index_post.aspx?id=976",
-    "detail": {
-      "title": "115學年度上學期(第1次)餐廳伙食檢體檢驗報告",
-      "content": "伙食團於115/9/29針對二家餐廳、販賣部、飲食部及咖啡廳抽檢伙食檢體送至長庚醫院檢驗醫學科進行檢驗，結果均符合衛生標準。",
-      "relatedUrl": "",
-      "attachments": [
-        {
-          "label": "檔案1下載",
-          "name": "20260929長庚檢驗",
-          "url": "http://elder.mcut.edu.tw/website1/upload/20260929%e9%95%b7%e5%ba%9a%e6%aa%a2%e9%a9%97.pdf"
         }
       ]
     }
