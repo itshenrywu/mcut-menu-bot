@@ -16,11 +16,43 @@ const parseOffsetArg = (value, fallback, label) => {
 	return parsed
 }
 
+const MENU_URL = 'http://elder.mcut.edu.tw/website1/showmenu.aspx'
+
+// key 是 API JSON 的欄位，rt 是學校網站 showmenu.aspx 的參數
+const RESTAURANTS = [
+	{ key: 'menu_1', rt: 'st', name: '第一餐廳' },
+	{ key: 'menu_2', rt: 'nd', name: '第二餐廳' }
+]
+
+const toDatePath = (date) => {
+	const year = date.getFullYear()
+	const month = (date.getMonth() + 1).toString().padStart(2, '0')
+	const day = date.getDate().toString().padStart(2, '0')
+	return `${year}/${month}/${day}`
+}
+
+// 廠商未上傳菜單時學校網站會導到 show_error.aspx（「目前無菜單資料」）。
+// 沒跟隨轉址時拿到的是指向它的連結，跟隨轉址後拿到的是它本身的 form
+const hasNoMenuNotice = ($) =>
+	$('a[href="/website1/show_error.aspx"]').length > 0 ||
+	$('form[action$="show_error.aspx"]').length > 0
+
+const isNoMenuPage = (html) => hasNoMenuNotice(cheerio.load(html))
+
+// datePath 是 YYYY/MM/DD；學校網站用 fooddate cookie 決定要看哪一天
+const fetchMenuHtml = async (datePath, mealId, rt) => {
+	const headers = {
+		'Cookie': `fooddate=${datePath}`,
+		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36'
+	}
+	const response = await axios.get(`${MENU_URL}?rt=${rt}&ms=0${mealId}`, { headers, timeout: 15_000 })
+	return response.data
+}
+
 const parseMenuHtml = (html) => {
 	const $ = cheerio.load(html)
 
-	// 廠商未上傳菜單時學校網站會導到錯誤頁
-	if ($('a[href="/website1/show_error.aspx"]').length > 0) {
+	if (hasNoMenuNotice($)) {
 		return []
 	}
 
@@ -57,34 +89,18 @@ const parseMenuHtml = (html) => {
 }
 
 const fetchAndProcessMeal = async (date, mealId) => {
-	const today = new Date(date)
-	const year = today.getFullYear()
-	const month = (today.getMonth() + 1).toString().padStart(2, '0')
-	const day = today.getDate().toString().padStart(2, '0')
-
-	const cookieDate = `${year}/${month}/${day}`
-
-	const BASE_URL = 'http://elder.mcut.edu.tw/website1/showmenu.aspx'
-	const headers = {
-		'Cookie': `fooddate=${cookieDate}`,
-		'User-Agent': 'Mozilla/5.0 (Windows NT 10.0 Win64 x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36'
-	}
+	const datePath = toDatePath(new Date(date))
 
 	try {
-		const [response1, response2] = await Promise.all([
-			axios.get(BASE_URL + `?rt=st&ms=0${mealId}`, { headers, timeout: 15_000 }),
-			axios.get(BASE_URL + `?rt=nd&ms=0${mealId}`, { headers, timeout: 15_000 })
-		])
+		const pages = await Promise.all(
+			RESTAURANTS.map(({ rt }) => fetchMenuHtml(datePath, mealId, rt))
+		)
 
-		const menu1 = parseMenuHtml(response1.data)
-		const menu2 = parseMenuHtml(response2.data)
+		const saveData = Object.fromEntries(
+			RESTAURANTS.map(({ key }, i) => [key, parseMenuHtml(pages[i])])
+		)
 
-		const saveData = {
-			menu_1: menu1,
-			menu_2: menu2
-		}
-
-		const outputDir = path.join(__dirname, '..', 'data', 'menu', cookieDate)
+		const outputDir = path.join(__dirname, '..', 'data', 'menu', datePath)
 		await fs.mkdir(outputDir, { recursive: true })
 
 		const filePath = path.join(outputDir, `${mealId}.json`)
@@ -124,4 +140,11 @@ if (require.main === module) {
 	})
 }
 
-module.exports = { parseMenuHtml, parseOffsetArg }
+module.exports = {
+	RESTAURANTS,
+	fetchMenuHtml,
+	isNoMenuPage,
+	parseMenuHtml,
+	parseOffsetArg,
+	toDatePath
+}

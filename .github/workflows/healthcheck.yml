@@ -26,6 +26,11 @@ jobs:
         with:
           node-version: '22'
 
+      # API 沒資料時要用爬蟲的解析器去學校網站比對，需要 axios、cheerio
+      - name: Install dependencies
+        if: steps.date-check.outputs.skip != 'true'
+        run: npm ci --omit=dev
+
       - name: Run Check Script
         if: steps.date-check.outputs.skip != 'true'
         run: node healthcheck.js

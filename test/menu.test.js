@@ -3,7 +3,7 @@ const assert = require('node:assert')
 const fs = require('node:fs')
 const path = require('node:path')
 
-const { parseMenuHtml } = require('../crawler/menu')
+const { parseMenuHtml, isNoMenuPage } = require('../crawler/menu')
 
 const fixture = (name) => fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf-8')
 
@@ -54,4 +54,20 @@ test('parseMenuHtml 遇到錯誤頁回傳空陣列，型別與正常路徑一致
 
 test('parseMenuHtml 對空頁面回傳空陣列', () => {
 	assert.deepStrictEqual(parseMenuHtml('<html><body></body></html>'), [])
+})
+
+test('isNoMenuPage 認得未跟隨轉址時的錯誤頁連結', () => {
+	assert.strictEqual(isNoMenuPage(fixture('menu-error.html')), true)
+})
+
+test('isNoMenuPage 認得跟隨轉址後的「目前無菜單資料」頁', () => {
+	const html = fixture('menu-no-data.html')
+
+	assert.strictEqual(isNoMenuPage(html), true)
+	assert.deepStrictEqual(parseMenuHtml(html), [])
+})
+
+test('isNoMenuPage 不會把正常菜單或其他頁面當成無菜單', () => {
+	assert.strictEqual(isNoMenuPage(fixture('menu-lunch.html')), false)
+	assert.strictEqual(isNoMenuPage('<html><body>執行階段錯誤</body></html>'), false)
 })
